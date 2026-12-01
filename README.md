@@ -10,6 +10,7 @@
 - `cmake/`、`CMakeLists.txt`、`CMakePresets.json`：构建配置。
 - `.vscode/`、`.settings/`：VS Code STM32 开发配置。
 - [DDS 接线与命令](README_AD9959.md)、[ADC 接线与命令](README_ADS1256.md)：硬件及串口使用说明。
+- [W5500 接线与联调](README_W5500.md) 记录 SPI4 接线、DHCP 和 TCP 回显验证步骤。
 
 ## 环境与编译
 

@@ -48,16 +48,23 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/dds_console.c
     Core/Src/ads1256.c
     Core/Src/adc_console.c
+    Core/Src/w5500_app.c
+    ThirdParty/ioLibrary_Driver/Ethernet/wizchip_conf.c
+    ThirdParty/ioLibrary_Driver/Ethernet/socket.c
+    ThirdParty/ioLibrary_Driver/Ethernet/W5500/w5500.c
+    ThirdParty/ioLibrary_Driver/Internet/DHCP/dhcp.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
+    ThirdParty/ioLibrary_Driver/Ethernet
+    ThirdParty/ioLibrary_Driver/Ethernet/W5500
+    ThirdParty/ioLibrary_Driver/Internet/DHCP
 )
 
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined symbols
+    _WIZCHIP_=5500
 )
 
 # Remove wrong libob.a library dependency when using cpp files

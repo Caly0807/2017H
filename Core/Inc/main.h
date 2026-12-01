@@ -57,15 +57,21 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define ADS_RESET_Pin GPIO_PIN_7
-#define ADS_RESET_GPIO_Port GPIOC
+#define W5500_CS_Pin GPIO_PIN_3
+#define W5500_CS_GPIO_Port GPIOE
+#define W5500_INT_Pin GPIO_PIN_4
+#define W5500_INT_GPIO_Port GPIOE
 #define ADS_DRDY_Pin GPIO_PIN_0
 #define ADS_DRDY_GPIO_Port GPIOB
 #define ADS_DRDY_EXTI_IRQn EXTI0_IRQn
 #define ADS_SYNC_Pin GPIO_PIN_6
 #define ADS_SYNC_GPIO_Port GPIOC
+#define ADS_RESET_Pin GPIO_PIN_7
+#define ADS_RESET_GPIO_Port GPIOC
 #define ADS_CS_Pin GPIO_PIN_9
 #define ADS_CS_GPIO_Port GPIOC
+#define W5500_RST_Pin GPIO_PIN_1
+#define W5500_RST_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 

@@ -2,6 +2,7 @@
 #include "adc_console.h"
 #include "ad9959.h"
 #include "dds_config.h"
+#include "w5500_app.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -61,6 +62,29 @@ static void Console_Help(void)
   Console_Print("Freq units: Hz, kHz, MHz, k, M; no suffix = Hz. No spaces in a value.\r\n");
   Console_Print("Example: SET 1MHz 512 0    End each command with CR or LF.\r\n");
   ADC_Console_Help();
+  Console_Print("W5500 STATUS\r\n");
+}
+
+static void Console_NetworkStatus(void)
+{
+  static const char *const state_names[] = {
+    [W5500_PROBING] = "PROBING",
+    [W5500_SPI_FAULT] = "SPI_FAULT",
+    [W5500_WAIT_LINK] = "WAIT_LINK",
+    [W5500_DHCP] = "DHCP",
+    [W5500_DHCP_RETRY] = "DHCP_RETRY",
+    [W5500_READY] = "READY"
+  };
+  Console_Print("W5500 %s VER=0x%02X LINK=%u IP=%u.%u.%u.%u MAC=%02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                state_names[g_w5500.state], (unsigned)g_w5500.version,
+                (unsigned)g_w5500.phy_link, (unsigned)g_w5500.ip[0],
+                (unsigned)g_w5500.ip[1], (unsigned)g_w5500.ip[2], (unsigned)g_w5500.ip[3],
+                (unsigned)g_w5500.mac[0], (unsigned)g_w5500.mac[1], (unsigned)g_w5500.mac[2],
+                (unsigned)g_w5500.mac[3], (unsigned)g_w5500.mac[4], (unsigned)g_w5500.mac[5]);
+  Console_Print("W5500 TCP=5000 SOCK=0x%02X SPI_ERRORS=%lu DHCP_RETRIES=%lu ECHO_BYTES=%lu LAST_SOCKET_ERROR=%ld\r\n",
+                (unsigned)g_w5500.socket_status, (unsigned long)g_w5500.spi_errors,
+                (unsigned long)g_w5500.dhcp_retries, (unsigned long)g_w5500.bytes_echoed,
+                (long)g_w5500.last_socket_error);
 }
 
 static void Console_Status(void)
@@ -221,6 +245,18 @@ static void Console_Command(void)
   }
   if (ADC_Console_Command(tokens, count))
   {
+    return;
+  }
+  if (strcmp(tokens[0], "w5500") == 0)
+  {
+    if (count == 2U && strcmp(tokens[1], "status") == 0)
+    {
+      Console_NetworkStatus();
+    }
+    else
+    {
+      Console_Print("ERR W5500 syntax; send W5500 STATUS\r\n");
+    }
     return;
   }
   if (count == 1U && (strcmp(tokens[0], "help") == 0 || strcmp(tokens[0], "?") == 0))
