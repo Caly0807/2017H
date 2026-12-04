@@ -1,8 +1,41 @@
-# 2017H
+# 2017H 远程幅频特性测试装置
 
-基于 STM32H743VGT6 的信号发生与检波采集工程：AD9959 CH2 输出正弦波，经外部放大器、乘法器平方检波与低通滤波后，使用 ADS1256 采集直流电压，通过 USART2 控制和查看数据。
+2017 年全国大学生电子设计竞赛本科组 H 题。装置由两块独立的板子组成，中间通过射频线（调通后换成 1.5 m 双绞线）连接。
 
-## 工程文件
+| 目录 | 主控 | 角色 | 主要器件 |
+| --- | --- | --- | --- |
+| 仓库根目录 | STM32H743VGT6 | **发射端**：信号源、放大器控制、频率信息编码 | AD9959（DDS）、AD8367（放大器）、W5500（发挥 3 用） |
+| [`ZGT6/`](ZGT6/README.md) | STM32H743ZGT6 | **接收端**：幅频特性测量、示波器显示 | ADS1256（双通道）、AD835（平方检波） |
+
+接收端是独立工程，有自己的 `CMakeLists.txt`、`.ioc` 和 README，与根目录工程互不影响。
+
+## 快速上手（队友第一次拿到仓库）
+
+```powershell
+git clone https://github.com/T-Darren/2017H.git
+cd 2017H
+```
+
+1. **装工具链**：STM32CubeCLT 1.20.0（自带 ARM GCC、CMake、Ninja）、STM32CubeProgrammer。只有需要改外设时才装 STM32CubeMX 6.16.1。
+2. **改路径**：把 `.vscode/settings.json` 和 `.vscode/tasks.json` 里的工具路径改成自己电脑上的安装位置（默认写的是 `D:/STM32CubeCLT_1.20.0`）。
+3. **编译**：在工程目录运行 `cmake --preset Debug` 和 `cmake --build --preset Debug --parallel 8`，产物在 `build/Debug/`。
+4. **烧录**：VS Code 里 `Tasks: Run Task` → `STM32: Build and Flash (ST-LINK)`，或用 STM32CubeProgrammer 下载 `build/Debug/*.hex`。
+5. **串口**：USART2，115200 8N1，接 USB-TTL（3.3 V 电平，TX/RX 交叉、共地），发 `ADC STATUS` 确认通信。
+
+两块板分别按各自 README 接线：发射端见下方，接收端见 [ZGT6/README.md](ZGT6/README.md)。
+
+## 当前状态
+
+| 部分 | 状态 |
+| --- | --- |
+| AD9959 信号源、串口控制 | 已实测输出，1 MHz 起 |
+| AD8367 放大器 | 模块已验证，增益控制待接 MCU |
+| AD835 平方检波 + 低通 + ADS1256 | 原板已跑通，40 MHz 抖动问题已消除 |
+| 接收端 ZGT6 双通道采集 | 工程已编译通过，硬件联调按 `ZGT6/README.md` 执行 |
+| 自动扫频、示波器 XY 显示 | 未开始 |
+| 双绞线传输、局域网显示 | 未开始 |
+
+## 发射端工程文件（仓库根目录）
 
 - `2017H.ioc`：STM32CubeMX 工程及引脚配置。
 - `Core/`：应用代码、AD9959 / ADS1256 驱动和串口命令。
@@ -10,7 +43,8 @@
 - `cmake/`、`CMakeLists.txt`、`CMakePresets.json`：构建配置。
 - `.vscode/`、`.settings/`：VS Code STM32 开发配置。
 - [DDS 接线与命令](README_AD9959.md)、[ADC 接线与命令](README_ADS1256.md)：硬件及串口使用说明。
-- [W5500 接线与联调](README_W5500.md) 记录 SPI4 接线、DHCP 和 TCP 回显验证步骤。
+- [W5500 接线与联调](README_W5500.md)：SPI4 接线、DHCP 和 TCP 回显验证步骤。
+- `docs/handoff/`：历次交接记录，含实测数据和待办。
 
 ## 环境与编译
 
@@ -60,3 +94,9 @@ git switch -c feature/your-change
 修改前同步 `main` 的最新内容；在个人分支完成改动并编译后，推送分支，在 GitHub 创建 Pull Request 供队友检查后合并。私有仓库需要仓库所有者先在 GitHub 的 Settings → Collaborators 中添加队友，队友接受邀请后才能克隆和推送。
 
 CubeMX 重新生成时启用保留 USER CODE，保留顶层 CMake 中四个自定义驱动与串口源文件，以及固件导出命令。提交源代码、`.ioc`、驱动与必要配置，避免提交本机缓存、账号凭据和编译目录。
+
+## 仓库里没有的东西
+
+- `build/`：本机编译产物，`git clone` 后自行生成。
+- 模块资料、原理图 PDF、实测截图：体积大或涉密，需要时由持有人单独提供。
+- 任何 `CMakeUserPresets.json`、`.env`、密钥文件：已在 `.gitignore` 中排除。
